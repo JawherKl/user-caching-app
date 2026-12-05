@@ -2,7 +2,11 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { getUserByEmail } = require('./db'); // Add this to fetch users by email
 
-const JWT_SECRET = '7ef07c8bb660d484c0afe85b641528c0cb76edb0e8013d36c376ca77c805ccb1' || 'yoursecretkey';
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable is required');
+}
 
 // Function to authenticate user
 async function loginUser(req, res) {
