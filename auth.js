@@ -4,10 +4,6 @@ const { getUserByEmail } = require('./db'); // Add this to fetch users by email
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-if (!JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required');
-}
-
 // Function to authenticate user
 async function loginUser(req, res) {
     const { email, password } = req.body;
@@ -50,7 +46,16 @@ function authenticateToken(req, res, next) {
         req.user = decoded;
         next();
     } catch (error) {
-        return res.status(403).json({ message: 'Invalid token.' });
+        if (error instanceof jwt.TokenExpiredError) {
+            return res.status(401).json({ message: 'Token has expired.' });
+        }
+
+        if (error instanceof jwt.JsonWebTokenError) {
+            return res.status(403).json({ message: 'Invalid token.' });
+        }
+
+        console.error('Unexpected token verification error:', error);
+        return res.status(500).json({ message: 'Server error.' });
     }
 }
 
